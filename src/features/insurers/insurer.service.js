@@ -11,7 +11,12 @@ export const insurerService = {
     }
     const { skip, take } = getPagination(query.page, query.limit);
     const [records, total] = await Promise.all([
-      insurerModel.findMany({ where, skip, take, orderBy: { name: "asc" } }),
+      insurerModel.findMany({
+        where,
+        skip,
+        take,
+        orderBy: { name: query.sortOrder ?? "desc" },
+      }),
       insurerModel.count(where),
     ]);
     return { records, meta: getPaginationMeta(total, query.page, query.limit) };

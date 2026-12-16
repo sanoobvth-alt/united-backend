@@ -204,10 +204,10 @@ export const accountingService = {
       where.branchId = query.branchId;
     if (query.status) where.status = query.status;
     if (query.insuranceClass) where.insuranceClass = query.insuranceClass;
-    Object.assign(where, dateRange(query.from, query.to, "startDate"));
+    Object.assign(where, dateRange(query.from, query.to, "createdAt"));
     const policies = await prisma.policy.findMany({
       where,
-      orderBy: { startDate: "desc" },
+      orderBy: { createdAt: "desc" },
       include: {
         customer: {
           select: { id: true, name: true, phone: true },
@@ -259,7 +259,7 @@ export const accountingService = {
     };
     const policyWhere = {
       ...scope,
-      ...dateRange(query.from, query.to, "startDate"),
+      ...dateRange(query.from, query.to, "createdAt"),
     };
     const [entries, expenses, policies] = await Promise.all([
       prisma.accountEntry.groupBy({
@@ -270,7 +270,7 @@ export const accountingService = {
       prisma.expense.aggregate({ where: expenseWhere, _sum: { amount: true } }),
       prisma.policy.aggregate({
         where: policyWhere,
-        _sum: { premium: true, amountPartOne: true, amountPartTwo: true },
+        _sum: { premium: true },
       }),
     ]);
     const amounts = Object.fromEntries(
@@ -283,8 +283,6 @@ export const accountingService = {
       customerPayments: payments,
       customerCredits: amounts.CREDIT ?? 0,
       policyPremiums: Number(policies._sum.premium ?? 0),
-      policyAmountPartOne: Number(policies._sum.amountPartOne ?? 0),
-      policyAmountPartTwo: Number(policies._sum.amountPartTwo ?? 0),
       operatingExpenses: expensesAmount,
       netCashFlow: Number((payments - expensesAmount).toFixed(2)),
     };

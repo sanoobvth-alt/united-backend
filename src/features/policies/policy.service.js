@@ -22,7 +22,6 @@ export const policyService = {
             is: { name: { contains: query.search, mode: "insensitive" } },
           },
         },
-        { product: { contains: query.search, mode: "insensitive" } },
         { vehicleNumber: { contains: query.search, mode: "insensitive" } },
       ];
     const { skip, take } = getPagination(query.page, query.limit);
@@ -50,14 +49,14 @@ export const policyService = {
     });
     if (!customer)
       throw new ApiError(400, "customerId is invalid or outside this branch");
-    await validatePolicyAmounts(input);
+    validatePolicyRules(input);
     const insurerFields = await resolveInsurerFields(input);
     return policyModel.create({ ...input, ...insurerFields, branchId });
   },
   async update(auth, id, input) {
     const current = await this.get(auth, id);
     delete input.branchId;
-    await validatePolicyAmounts({ ...current, ...input });
+    validatePolicyRules({ ...current, ...input });
     const insurerFields = await resolveInsurerFields(input, current);
     if (input.customerId) {
       const scope =
@@ -110,42 +109,18 @@ async function resolveInsurerFields(input, current = null) {
   return { insurerType, insurerId: insurer.id };
 }
 
-async function validatePolicyAmounts(data) {
+function validatePolicyRules(data) {
   if (!data.insuranceClass)
     throw new ApiError(400, "insuranceClass is required");
-  if (
-    data.insuranceClass === "FIRST_CLASS" &&
-    (!data.vehicleNumber || !data.vehicleType)
-  )
+  if (data.insuranceClass === "FIRST_CLASS" && !data.vehicleNumber)
     throw new ApiError(
       400,
-      "vehicleNumber and vehicleType are required for First Class policies",
+      "vehicleNumber is required for First Class policies",
     );
-  if (data.insuranceClass === "THIRD_PARTY") {
-    if (data.vehicleNumber || data.vehicleType || data.vehicleDetails)
-      throw new ApiError(
-        400,
-        "Third-party policies must not include vehicle details",
-      );
-  }
-  const hasPartOne = data.amountPartOne != null;
-  const hasPartTwo = data.amountPartTwo != null;
-  if (hasPartOne !== hasPartTwo)
+  if (data.insuranceClass === "THIRD_PARTY" && data.vehicleNumber) {
     throw new ApiError(
       400,
-      "Both amountPartOne and amountPartTwo are required together",
-    );
-  if (
-    hasPartOne &&
-    Math.abs(
-      Number(data.amountPartOne) +
-        Number(data.amountPartTwo) -
-        Number(data.premium),
-    ) >= 0.005
-  ) {
-    throw new ApiError(
-      400,
-      "amountPartOne and amountPartTwo must add up to premium",
+      "Third-party policies must not include vehicleNumber",
     );
   }
 }

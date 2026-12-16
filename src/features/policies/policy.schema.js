@@ -8,17 +8,12 @@ const policyFieldsSchema = z
     policyNumber: z.string().trim().min(1),
     insurerType: z.enum(["UNITED", "THIRD_PARTY"]),
     insurerId: z.string().uuid().nullable().optional(),
-    product: z.string().trim().min(1),
     premium: z.coerce.number().nonnegative(),
-    startDate: z.coerce.date(),
     expiryDate: z.coerce.date(),
     status: z.enum(["ACTIVE", "EXPIRED", "CANCELLED"]).optional(),
     insuranceClass: z.enum(["FIRST_CLASS", "THIRD_PARTY"]),
     vehicleNumber: z.string().trim().nullable().optional(),
-    vehicleType: z.string().trim().nullable().optional(),
-    vehicleDetails: z.string().trim().nullable().optional(),
-    amountPartOne: z.coerce.number().nonnegative().nullable().optional(),
-    amountPartTwo: z.coerce.number().nonnegative().nullable().optional(),
+    vehicleType: z.enum(["TWO_WHEELER", "FOUR_WHEELER", "COMMERCIAL"]),
   })
   .strict();
 

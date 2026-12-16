@@ -56,6 +56,12 @@ enum InsuranceClass {
   THIRD_PARTY
 }
 
+enum VehicleType {
+  TWO_WHEELER
+  FOUR_WHEELER
+  COMMERCIAL
+}
+
 enum AccountEntryType {
   CHARGE
   PAYMENT
@@ -173,17 +179,12 @@ model Policy {
   insurerType    InsurerType     @default(THIRD_PARTY)
   insurerId      String?         @db.Uuid
   insurerRecord  Insurer?        @relation(fields: [insurerId], references: [id], onDelete: Restrict)
-  product        String
   premium        Decimal         @db.Decimal(12, 2)
-  startDate      DateTime
   expiryDate     DateTime
   status         PolicyStatus    @default(ACTIVE)
   insuranceClass InsuranceClass?
   vehicleNumber  String?
-  vehicleType    String?
-  vehicleDetails String?
-  amountPartOne  Decimal?        @db.Decimal(12, 2)
-  amountPartTwo  Decimal?        @db.Decimal(12, 2)
+  vehicleType    VehicleType?
   renewals       Renewal[]
   claims         Claim[]
   accountEntries AccountEntry[]

@@ -803,7 +803,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"customerId\": \"{{customerId}}\",\n  \"policyNumber\": \"POL-10001\",\n  \"insurer\": \"Example Insurance\",\n  \"product\": \"Comprehensive Motor\",\n  \"policyType\": \"MOTOR\",\n  \"premium\": 1200,\n  \"startDate\": \"2026-10-07T00:00:00.000Z\",\n  \"expiryDate\": \"2027-10-06T00:00:00.000Z\",\n  \"status\": \"ACTIVE\",\n  \"insuranceClass\": \"FIRST_CLASS\",\n  \"vehicleNumber\": \"ABC-1234\",\n  \"vehicleType\": \"Motorcycle\",\n  \"amountPartOne\": 1100,\n  \"amountPartTwo\": 100\n}",
+              "raw": "{\n  \"customerId\": \"{{customerId}}\",\n  \"policyNumber\": \"POL-10001\",\n  \"insurer\": \"Example Insurance\",\n  \"product\": \"Comprehensive Motor\",\n  \"policyType\": \"MOTOR\",\n  \"premium\": 1200,\n  \"startDate\": \"2026-10-07T00:00:00.000Z\",\n  \"expiryDate\": \"2027-10-06T00:00:00.000Z\",\n  \"status\": \"ACTIVE\",\n  \"insuranceClass\": \"FIRST_CLASS\",\n  \"vehicleNumber\": \"ABC-1234\",\n  \"vehicleType\": \"TWO_WHEELER\",\n  \"amountPartOne\": 1100,\n  \"amountPartTwo\": 100\n}",
               "options": {
                 "raw": {
                   "language": "json"
