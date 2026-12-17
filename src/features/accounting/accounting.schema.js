@@ -27,7 +27,6 @@ export const createAccountEntrySchema = z
       "Amount must be greater than zero",
     ),
     description: z.string().trim().nullable().optional(),
-    occurredAt: z.coerce.date().optional(),
   })
   .strict()
   .superRefine((data, ctx) => {

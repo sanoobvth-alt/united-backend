@@ -29,7 +29,7 @@ export const accountingService = {
     if (query.customerId) where.customerId = query.customerId;
     if (query.policyId) where.policyId = query.policyId;
     if (query.type) where.type = query.type;
-    Object.assign(where, dateRange(query.from, query.to, "occurredAt"));
+    Object.assign(where, dateRange(query.from, query.to, "createdAt"));
     const [records, count] = await Promise.all([
       prisma.accountEntry.findMany({
         where,
@@ -51,9 +51,9 @@ export const accountingService = {
     });
     if (!customer) throw new ApiError(404, "Customer not found");
     const where = { customerId, branchId: customer.branchId };
-    Object.assign(where, dateRange(query.from, query.to, "occurredAt"));
+    Object.assign(where, dateRange(query.from, query.to, "createdAt"));
     const [records, totals] = await Promise.all([
-      prisma.accountEntry.findMany({ where, orderBy: { occurredAt: "desc" } }),
+      prisma.accountEntry.findMany({ where, orderBy: { createdAt: "desc" } }),
       prisma.accountEntry.groupBy({
         by: ["type"],
         where,
@@ -99,23 +99,9 @@ export const accountingService = {
           "policyId must belong to the selected customer and branch",
         );
     }
-    if (input.type === "PAYMENT") {
-      const existingPayment = await prisma.accountEntry.findFirst({
-        where: { policyId: input.policyId, type: "PAYMENT" },
-        select: { id: true },
-      });
-      if (existingPayment)
-        throw new ApiError(409, "A payment has already been recorded for this policy");
-    }
-    try {
-      return await prisma.accountEntry.create({
-        data: { ...input, branchId: customer.branchId },
-      });
-    } catch (error) {
-      if (input.type === "PAYMENT" && error.code === "P2002")
-        throw new ApiError(409, "A payment has already been recorded for this policy");
-      throw error;
-    }
+    return prisma.accountEntry.create({
+      data: { ...input, branchId: customer.branchId },
+    });
   },
 
   async listExpenses(auth, query) {
@@ -251,7 +237,7 @@ export const accountingService = {
       scope.branchId = query.branchId;
     const entryWhere = {
       ...scope,
-      ...dateRange(query.from, query.to, "occurredAt"),
+      ...dateRange(query.from, query.to, "createdAt"),
     };
     const expenseWhere = {
       ...scope,

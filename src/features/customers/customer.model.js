@@ -8,7 +8,15 @@ export const customerModel = {
     return prisma.customer.count({ where });
   },
   findFirst(where, client = prisma) {
-    return client.customer.findFirst({ where });
+    return client.customer.findFirst({
+      where,
+      include: {
+        policies: {
+          select: { id: true, createdAt: true, premium: true, policyNumber: true },
+          orderBy: { createdAt: "desc" },
+        },
+      },
+    });
   },
   create(data, client = prisma) {
     return client.customer.create({ data });

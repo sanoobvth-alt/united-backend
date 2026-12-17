@@ -19,6 +19,10 @@ export const policyModel = {
       include: {
         insurerRecord: true,
         customer: { select: { name: true } },
+        accountEntries: {
+          select: { amount: true, description: true, createdAt: true },
+          orderBy: { createdAt: "asc" },
+        },
       },
     });
   },

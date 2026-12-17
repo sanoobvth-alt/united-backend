@@ -20,5 +20,10 @@ export function serializePolicy(record) {
     vehicleType: record.vehicleType,
     createdAt: record.createdAt,
     updatedAt: record.updatedAt,
+    accountEntries: (record.accountEntries ?? []).map((entry) => ({
+      amount: entry.amount,
+      description: entry.description,
+      createdAt: entry.createdAt,
+    })),
   };
 }

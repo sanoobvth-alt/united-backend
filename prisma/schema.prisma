@@ -257,11 +257,10 @@ model AccountEntry {
   type        AccountEntryType
   amount      Decimal          @db.Decimal(12, 2)
   description String?
-  occurredAt  DateTime         @default(now())
   createdAt   DateTime         @default(now())
 
-  @@index([branchId, occurredAt])
-  @@index([customerId, occurredAt])
+  @@index([branchId, createdAt])
+  @@index([customerId, createdAt])
   @@index([policyId])
 }
 

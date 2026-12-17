@@ -51,7 +51,40 @@ export const policyService = {
       throw new ApiError(400, "customerId is invalid or outside this branch");
     validatePolicyRules(input);
     const insurerFields = await resolveInsurerFields(input);
-    return policyModel.create({ ...input, ...insurerFields, branchId });
+    const { initialPayment = 0, ...policyInput } = input;
+
+    return prisma.$transaction(async (tx) => {
+      const policy = await policyModel.create(
+        { ...policyInput, ...insurerFields, branchId },
+        tx,
+      );
+
+      await tx.accountEntry.create({
+        data: {
+          branchId,
+          customerId: customer.id,
+          policyId: policy.id,
+          type: "CHARGE",
+          amount: policyInput.premium,
+          description: `Premium charge for policy ${policy.policyNumber}`,
+        },
+      });
+
+      if (initialPayment > 0) {
+        await tx.accountEntry.create({
+          data: {
+            branchId,
+            customerId: customer.id,
+            policyId: policy.id,
+            type: "PAYMENT",
+            amount: initialPayment,
+            description: `Initial payment for policy ${policy.policyNumber}`,
+          },
+        });
+      }
+
+      return policy;
+    });
   },
   async update(auth, id, input) {
     const current = await this.get(auth, id);

@@ -9,5 +9,11 @@ export function serializeCustomer(record) {
     staffId: record.staffId,
     createdAt: record.createdAt,
     updatedAt: record.updatedAt,
+    policies: (record.policies ?? []).map((policy) => ({
+      id: policy.id,
+      createdAt: policy.createdAt,
+      premium: policy.premium,
+      policyNumber: policy.policyNumber,
+    })),
   };
 }

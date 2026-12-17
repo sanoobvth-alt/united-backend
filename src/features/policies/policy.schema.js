@@ -9,6 +9,7 @@ const policyFieldsSchema = z
     insurerType: z.enum(["UNITED", "THIRD_PARTY"]),
     insurerId: z.string().uuid().nullable().optional(),
     premium: z.coerce.number().nonnegative(),
+    initialPayment: z.coerce.number().finite().nonnegative().optional(),
     expiryDate: z.coerce.date(),
     status: z.enum(["ACTIVE", "EXPIRED", "CANCELLED"]).optional(),
     insuranceClass: z.enum(["FIRST_CLASS", "THIRD_PARTY"]),
@@ -35,10 +36,21 @@ const validateInsurerSelection = (data, ctx) => {
 };
 
 export const createPolicySchema = policyFieldsSchema.superRefine(
-  validateInsurerSelection,
+  (data, ctx) => {
+    validateInsurerSelection(data, ctx);
+
+    if (data.initialPayment != null && data.initialPayment > data.premium) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["initialPayment"],
+        message: "initialPayment cannot exceed premium",
+      });
+    }
+  },
 );
 
 export const updatePolicySchema = policyFieldsSchema
+  .omit({ initialPayment: true })
   .partial()
   .superRefine((data, ctx) => {
     if (Object.keys(data).length === 0) {
