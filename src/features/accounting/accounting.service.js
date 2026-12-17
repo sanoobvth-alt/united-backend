@@ -104,6 +104,17 @@ export const accountingService = {
     });
   },
 
+  async deletePayment(auth, id) {
+    const entry = await prisma.accountEntry.findFirst({
+      where: { id, ...branchScope(auth) },
+      select: { id: true, type: true },
+    });
+    if (!entry) throw new ApiError(404, "Account entry not found");
+    if (entry.type !== "PAYMENT")
+      throw new ApiError(400, "Only payment entries can be deleted here");
+    await prisma.accountEntry.delete({ where: { id: entry.id } });
+  },
+
   async listExpenses(auth, query) {
     const where = { ...branchScope(auth) };
     if (auth.userType === "ADMIN" && query.branchId)

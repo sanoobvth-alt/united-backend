@@ -26,6 +26,10 @@ export const accountingController = {
       data: await accountingService.createEntry(req.auth, req.body),
     });
   },
+  async deletePayment(req, res) {
+    await accountingService.deletePayment(req.auth, req.params.id);
+    res.json({ success: true, message: "Payment deleted", data: null });
+  },
   async listExpenses(req, res) {
     sendList(
       res,

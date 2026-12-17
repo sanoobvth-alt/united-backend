@@ -12,7 +12,15 @@ export const customerModel = {
       where,
       include: {
         policies: {
-          select: { id: true, createdAt: true, premium: true, policyNumber: true },
+          select: {
+            id: true,
+            createdAt: true,
+            premium: true,
+            policyNumber: true,
+            accountEntries: {
+              select: { type: true, amount: true },
+            },
+          },
           orderBy: { createdAt: "desc" },
         },
       },

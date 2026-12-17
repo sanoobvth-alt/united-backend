@@ -1,5 +1,16 @@
 export function serializePolicy(record) {
   if (!record) return null;
+  const hasAccountEntries = Array.isArray(record.accountEntries);
+  const entries = record.accountEntries ?? [];
+  const totalPaid = entries
+    .filter((entry) => entry.type === "PAYMENT")
+    .reduce((sum, entry) => sum + Number(entry.amount), 0);
+  const totalCredits = entries
+    .filter((entry) => entry.type === "CREDIT")
+    .reduce((sum, entry) => sum + Number(entry.amount), 0);
+  const totalCharges = entries
+    .filter((entry) => entry.type === "CHARGE")
+    .reduce((sum, entry) => sum + Number(entry.amount), 0);
   return {
     id: record.id,
     branchId: record.branchId,
@@ -21,9 +32,17 @@ export function serializePolicy(record) {
     createdAt: record.createdAt,
     updatedAt: record.updatedAt,
     accountEntries: (record.accountEntries ?? []).map((entry) => ({
+      type: entry.type,
       amount: entry.amount,
       description: entry.description,
       createdAt: entry.createdAt,
     })),
+    ...(hasAccountEntries && {
+      accountSummary: {
+        totalPaid: Number(totalPaid.toFixed(2)),
+        totalCredits: Number(totalCredits.toFixed(2)),
+        balanceDue: Number((totalCharges - totalPaid - totalCredits).toFixed(2)),
+      },
+    }),
   };
 }

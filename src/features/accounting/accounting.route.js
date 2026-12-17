@@ -53,6 +53,14 @@ write(
   createAccountEntrySchema,
   controller.createEntry,
 );
+write(
+  accounts,
+  "delete",
+  "/transactions/:id",
+  "account:write",
+  idParamsSchema,
+  controller.deletePayment,
+);
 accounts.get(
   "/customers/:customerId",
   authenticate,

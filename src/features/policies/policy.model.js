@@ -20,7 +20,7 @@ export const policyModel = {
         insurerRecord: true,
         customer: { select: { name: true } },
         accountEntries: {
-          select: { amount: true, description: true, createdAt: true },
+          select: { type: true, amount: true, description: true, createdAt: true },
           orderBy: { createdAt: "asc" },
         },
       },

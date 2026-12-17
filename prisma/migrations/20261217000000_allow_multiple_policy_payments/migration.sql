@@ -1,0 +1,1 @@
+DROP INDEX IF EXISTS "AccountEntry_one_payment_per_policy_key";
