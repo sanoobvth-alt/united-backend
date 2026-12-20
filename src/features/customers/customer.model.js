@@ -15,6 +15,7 @@ export const customerModel = {
           select: {
             id: true,
             createdAt: true,
+            expiryDate: true,
             premium: true,
             policyNumber: true,
             accountEntries: {

@@ -22,6 +22,7 @@ export function serializeCustomer(record) {
       return {
         id: policy.id,
         createdAt: policy.createdAt,
+        expiryDate: policy.expiryDate,
         premium: policy.premium,
         policyNumber: policy.policyNumber,
         totalCredits: Number(totalCredits.toFixed(2)),

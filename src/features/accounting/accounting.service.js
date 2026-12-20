@@ -1,4 +1,8 @@
 import { prisma } from "../../config/prisma.js";
+import {
+  getPolicyExpiryDateFilter,
+  getPolicyExpiryStatus,
+} from "../policies/policy-status.js";
 import { ApiError } from "../../utils/ApiError.js";
 
 const branchScope = (auth) =>
@@ -199,7 +203,8 @@ export const accountingService = {
     const where = { ...branchScope(auth) };
     if (auth.userType === "ADMIN" && query.branchId)
       where.branchId = query.branchId;
-    if (query.status) where.status = query.status;
+    if (query.status)
+      where.expiryDate = getPolicyExpiryDateFilter(query.status);
     if (query.insuranceClass) where.insuranceClass = query.insuranceClass;
     Object.assign(where, dateRange(query.from, query.to, "createdAt"));
     const policies = await prisma.policy.findMany({
@@ -235,7 +240,7 @@ export const accountingService = {
       amount: policy.premium,
       vehicleNumber: policy.vehicleNumber,
       vehicleCategory: policy.vehicleType,
-      policyStatus: policy.status,
+      policyStatus: getPolicyExpiryStatus(policy.expiryDate),
       outstandingBalance: Number(
         (totalsByCustomer.get(policy.customerId) ?? 0).toFixed(2),
       ),

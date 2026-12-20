@@ -3,6 +3,7 @@ import { ApiError } from "../../utils/ApiError.js";
 import { policyModel } from "./policy.model.js";
 import { customerModel } from "../customers/customer.model.js";
 import { prisma } from "../../config/prisma.js";
+import { getPolicyExpiryDateFilter } from "./policy-status.js";
 
 function getScope(auth) {
   if (auth.userType === "ADMIN") return {};
@@ -12,7 +13,8 @@ function getScope(auth) {
 export const policyService = {
   async list(auth, query) {
     const where = getScope(auth);
-    if (query.status) where.status = query.status;
+    if (query.status)
+      where.expiryDate = getPolicyExpiryDateFilter(query.status);
     if (query.insuranceClass) where.insuranceClass = query.insuranceClass;
     if (query.search)
       where.OR = [

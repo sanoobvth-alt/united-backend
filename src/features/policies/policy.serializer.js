@@ -1,3 +1,5 @@
+import { getPolicyExpiryStatus } from "./policy-status.js";
+
 export function serializePolicy(record) {
   if (!record) return null;
   const hasAccountEntries = Array.isArray(record.accountEntries);
@@ -25,7 +27,7 @@ export function serializePolicy(record) {
     insurerId: record.insurerId,
     premium: record.premium,
     expiryDate: record.expiryDate,
-    status: record.status,
+    status: getPolicyExpiryStatus(record.expiryDate),
     insuranceClass: record.insuranceClass,
     vehicleNumber: record.vehicleNumber,
     vehicleType: record.vehicleType,

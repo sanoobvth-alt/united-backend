@@ -98,6 +98,6 @@ export const reportQuerySchema = z
     to: optionalDate,
     branchId: uuid.optional(),
     insuranceClass: z.enum(["FIRST_CLASS", "THIRD_PARTY"]).optional(),
-    status: z.enum(["ACTIVE", "EXPIRED", "CANCELLED"]).optional(),
+    status: z.enum(["ACTIVE", "EXPIRED"]).optional(),
   })
   .strict();

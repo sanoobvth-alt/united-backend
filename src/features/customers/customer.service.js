@@ -15,7 +15,7 @@ export const customerService = {
     if (query.search)
       where.OR = [
         { name: { contains: query.search, mode: "insensitive" } },
-        { phone: { contains: query.search } },
+        { phone: { contains: query.search, mode: "insensitive" } },
       ];
     const { skip, take } = getPagination(query.page, query.limit);
     const orderBy = { [query.sortBy || "createdAt"]: query.sortOrder };

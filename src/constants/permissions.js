@@ -26,4 +26,7 @@ export const PERMISSIONS = Object.freeze({
   "closing:write": ["BRANCH"],
   "report:read": ["ADMIN", "BRANCH"],
   "dev:read": ["ADMIN"],
+  "biju-work:read": ["ADMIN"],
+  "biju-work:create": ["ADMIN"],
+  "biju-work:update": ["ADMIN"],
 });

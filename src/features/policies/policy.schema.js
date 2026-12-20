@@ -11,7 +11,6 @@ const policyFieldsSchema = z
     premium: z.coerce.number().nonnegative(),
     initialPayment: z.coerce.number().finite().nonnegative().optional(),
     expiryDate: z.coerce.date(),
-    status: z.enum(["ACTIVE", "EXPIRED", "CANCELLED"]).optional(),
     insuranceClass: z.enum(["FIRST_CLASS", "THIRD_PARTY"]),
     vehicleNumber: z.string().trim().nullable().optional(),
     vehicleType: z.enum(["TWO_WHEELER", "FOUR_WHEELER", "COMMERCIAL"]),
@@ -79,7 +78,7 @@ export const policyIdSchema = z.object({ id: z.string().uuid() });
 
 export const policyQuerySchema = baseListQuerySchema
   .extend({
-    status: z.enum(["ACTIVE", "EXPIRED", "CANCELLED"]).optional(),
+    status: z.enum(["ACTIVE", "EXPIRED"]).optional(),
     insuranceClass: z.enum(["FIRST_CLASS", "THIRD_PARTY"]).optional(),
     sortBy: z
       .enum(["policyNumber", "expiryDate", "createdAt", "updatedAt"])

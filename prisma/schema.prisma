@@ -23,12 +23,6 @@ enum LeadStatus {
   LOST
 }
 
-enum PolicyStatus {
-  ACTIVE
-  EXPIRED
-  CANCELLED
-}
-
 enum InsurerType {
   UNITED
   THIRD_PARTY
@@ -51,6 +45,19 @@ enum ClaimStatus {
   SETTLED
 }
 
+enum BijuWorkType {
+  HP_CANCELLATION
+  RC_TRANSFER
+  DRIVING_LICENSE_RENEWAL
+  FITNESS
+}
+
+enum BijuWorkStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
 enum InsuranceClass {
   FIRST_CLASS
   THIRD_PARTY
@@ -71,6 +78,21 @@ enum AccountEntryType {
 enum ClosingStatus {
   DRAFT
   SUBMITTED
+}
+
+model BijuWork {
+  id                String         @id @default(uuid()) @db.Uuid
+  vehicleNumber     String
+  clientPhoneNumber String
+  workType          BijuWorkType
+  fundsReceived     Decimal        @default(0) @db.Decimal(12, 2)
+  status            BijuWorkStatus @default(PENDING)
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+
+  @@index([status, createdAt])
+  @@index([vehicleNumber])
+  @@index([clientPhoneNumber])
 }
 
 model Admin {
@@ -181,7 +203,6 @@ model Policy {
   insurerRecord  Insurer?        @relation(fields: [insurerId], references: [id], onDelete: Restrict)
   premium        Decimal         @db.Decimal(12, 2)
   expiryDate     DateTime
-  status         PolicyStatus    @default(ACTIVE)
   insuranceClass InsuranceClass?
   vehicleNumber  String?
   vehicleType    VehicleType?

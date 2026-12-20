@@ -16,9 +16,15 @@ export function errorHandler(error, _req, res, _next) {
     error instanceof Prisma.PrismaClientKnownRequestError &&
     error.code === "P2002"
   ) {
+    const target = Array.isArray(error.meta?.target)
+      ? error.meta.target.join(" ")
+      : String(error.meta?.target || "");
+    const message = target.includes("policyNumber")
+      ? "This policy number already exists in this branch."
+      : "A record with this value already exists";
     return res.status(409).json({
       success: false,
-      message: "A record with this value already exists",
+      message,
     });
   }
   const status = error.statusCode || 500;
@@ -29,3 +35,4 @@ export function errorHandler(error, _req, res, _next) {
     ...(error.errors ? { errors: error.errors } : {}),
   });
 }
+
