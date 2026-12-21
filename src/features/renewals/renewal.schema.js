@@ -23,6 +23,12 @@ export const createRenewalSchema = z
   .strict();
 
 export const updateRenewalSchema = createRenewalSchema
+  .extend({
+    workflowStatus: z.enum([
+      "NOT_CONTACTED", "CONTACTED", "WAITING_FOR_CUSTOMER",
+      "DOCUMENTS_NEEDED", "IN_PROGRESS", "RENEWED", "LOST",
+    ]).optional(),
+  })
   .partial()
   .refine(
     (data) => Object.keys(data).length > 0,
@@ -30,6 +36,17 @@ export const updateRenewalSchema = createRenewalSchema
   );
 
 export const renewalIdSchema = z.object({ id: z.string().uuid() });
+export const completeRenewalSchema = z.object({
+  policyNumber: z.string().trim().min(1),
+  insurerType: z.enum(["UNITED", "THIRD_PARTY"]),
+  insurerId: z.string().uuid().nullable().optional(),
+  premium: z.coerce.number().nonnegative(),
+  initialPayment: z.coerce.number().finite().nonnegative().optional(),
+  expiryDate: z.coerce.date(),
+  insuranceClass: z.enum(["FIRST_CLASS", "THIRD_PARTY"]),
+  vehicleNumber: z.string().trim().nullable().optional(),
+  vehicleType: z.enum(["TWO_WHEELER", "FOUR_WHEELER", "COMMERCIAL"]),
+}).strict();
 
 export const renewalQuerySchema = baseListQuerySchema
   .extend({
@@ -43,6 +60,11 @@ export const renewalQuerySchema = baseListQuerySchema
         "NOT_RENEWED",
       ])
       .optional(),
+    bucket: z.enum(["DUE_30", "DUE_7", "EXPIRED", "RENEWED_MONTH", "ALL"]).optional(),
+    workflowStatus: z.enum([
+      "NOT_CONTACTED", "CONTACTED", "WAITING_FOR_CUSTOMER",
+      "DOCUMENTS_NEEDED", "IN_PROGRESS", "RENEWED", "LOST",
+    ]).optional(),
     sortBy: z.enum(["dueDate", "createdAt", "updatedAt"]).optional(),
   })
   .strict();

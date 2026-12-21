@@ -37,6 +37,16 @@ enum RenewalStatus {
   NOT_RENEWED
 }
 
+enum RenewalWorkflowStatus {
+  NOT_CONTACTED
+  CONTACTED
+  WAITING_FOR_CUSTOMER
+  DOCUMENTS_NEEDED
+  IN_PROGRESS
+  RENEWED
+  LOST
+}
+
 enum ClaimStatus {
   REPORTED
   UNDER_REVIEW
@@ -58,6 +68,7 @@ enum BijuWorkStatus {
   COMPLETED
   CANCELLED
 }
+
 enum InsuranceClass {
   FIRST_CLASS
   THIRD_PARTY
@@ -153,40 +164,40 @@ model Staff {
 }
 
 model Customer {
-  id             String            @id @default(uuid()) @db.Uuid
-  branchId       String            @db.Uuid
-  branch         Branch            @relation(fields: [branchId], references: [id], onDelete: Cascade)
-  staffId        String?           @db.Uuid
-  staff          Staff?            @relation(fields: [staffId], references: [id], onDelete: SetNull)
+  id             String         @id @default(uuid()) @db.Uuid
+  branchId       String         @db.Uuid
+  branch         Branch         @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  staffId        String?        @db.Uuid
+  staff          Staff?         @relation(fields: [staffId], references: [id], onDelete: SetNull)
   name           String
   phone          String
-  status         RecordStatus      @default(ACTIVE)
+  status         RecordStatus   @default(ACTIVE)
   policies       Policy[]
   claims         Claim[]
   accountEntries AccountEntry[]
-  createdAt      DateTime          @default(now())
-  updatedAt      DateTime          @updatedAt
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
 
   @@index([branchId, name])
   @@index([branchId, phone])
 }
 
 model Lead {
-  id                  String     @id @default(uuid()) @db.Uuid
-  branchId            String     @db.Uuid
-  branch              Branch     @relation(fields: [branchId], references: [id], onDelete: Cascade)
-  staffId             String?    @db.Uuid
-  staff               Staff?     @relation(fields: [staffId], references: [id], onDelete: SetNull)
-  name                String
-  phone               String
-  email               String?
-  source              String?
-  interest            String?
-  status              LeadStatus @default(NEW)
-  nextFollowUpAt      DateTime?
-  notes               String?
-  createdAt           DateTime   @default(now())
-  updatedAt           DateTime   @updatedAt
+  id             String     @id @default(uuid()) @db.Uuid
+  branchId       String     @db.Uuid
+  branch         Branch     @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  staffId        String?    @db.Uuid
+  staff          Staff?     @relation(fields: [staffId], references: [id], onDelete: SetNull)
+  name           String
+  phone          String
+  email          String?
+  source         String?
+  interest       String?
+  status         LeadStatus @default(NEW)
+  nextFollowUpAt DateTime?
+  notes          String?
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
 
   @@index([branchId, status])
 }
@@ -206,7 +217,8 @@ model Policy {
   insuranceClass InsuranceClass?
   vehicleNumber  String?
   vehicleType    VehicleType?
-  renewals       Renewal[]
+  renewals       Renewal[]       @relation("RenewalPolicy")
+  renewedFrom    Renewal[]       @relation("RenewalReplacementPolicy")
   claims         Claim[]
   accountEntries AccountEntry[]
   createdAt      DateTime        @default(now())
@@ -220,29 +232,32 @@ model Policy {
 }
 
 model Insurer {
-  id        String      @id @default(uuid()) @db.Uuid
-  name      String      @unique
-  isActive  Boolean     @default(true)
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String   @unique
+  isActive  Boolean  @default(true)
   policies  Policy[]
-  createdAt DateTime    @default(now())
-  updatedAt DateTime    @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([isActive, name])
 }
 
 model Renewal {
-  id            String        @id @default(uuid()) @db.Uuid
-  branchId      String        @db.Uuid
-  branch        Branch        @relation(fields: [branchId], references: [id], onDelete: Cascade)
-  policyId      String        @db.Uuid
-  policy        Policy        @relation(fields: [policyId], references: [id], onDelete: Cascade)
-  dueDate       DateTime
-  status        RenewalStatus @default(UPCOMING)
-  reminderStage String?
-  renewedAt     DateTime?
-  notes         String?
-  createdAt     DateTime      @default(now())
-  updatedAt     DateTime      @updatedAt
+  id              String                @id @default(uuid()) @db.Uuid
+  branchId        String                @db.Uuid
+  branch          Branch                @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  policyId        String                @db.Uuid
+  policy          Policy                @relation("RenewalPolicy", fields: [policyId], references: [id], onDelete: Cascade)
+  renewedPolicyId String?               @db.Uuid
+  renewedPolicy   Policy?               @relation("RenewalReplacementPolicy", fields: [renewedPolicyId], references: [id], onDelete: SetNull)
+  dueDate         DateTime
+  status          RenewalStatus         @default(UPCOMING)
+  reminderStage   String?
+  renewedAt       DateTime?
+  notes           String?
+  workflowStatus  RenewalWorkflowStatus @default(NOT_CONTACTED)
+  createdAt       DateTime              @default(now())
+  updatedAt       DateTime              @updatedAt
 
   @@index([branchId, dueDate, status])
 }

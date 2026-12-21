@@ -61,6 +61,14 @@ export const policyService = {
         tx,
       );
 
+      await tx.renewal.create({
+        data: {
+          branchId,
+          policyId: policy.id,
+          dueDate: policy.expiryDate,
+        },
+      });
+
       await tx.accountEntry.create({
         data: {
           branchId,

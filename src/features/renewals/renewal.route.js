@@ -8,6 +8,7 @@ import {
   renewalQuerySchema,
   renewalIdSchema,
   updateRenewalSchema,
+  completeRenewalSchema,
 } from "./renewal.schema.js";
 
 const router = Router();
@@ -33,6 +34,14 @@ router.patch(
   validate(renewalIdSchema, "params"),
   validate(updateRenewalSchema),
   asyncHandler(renewalController.update),
+);
+router.post(
+  "/:id/complete",
+  authenticate,
+  authorize("renewal:update"),
+  validate(renewalIdSchema, "params"),
+  validate(completeRenewalSchema),
+  asyncHandler(renewalController.complete),
 );
 
 export default router;

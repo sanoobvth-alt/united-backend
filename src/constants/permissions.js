@@ -14,6 +14,8 @@ export const PERMISSIONS = Object.freeze({
   "policy:create": ["BRANCH"],
   "policy:update": ["BRANCH"],
   "policy:delete": ["BRANCH"],
+  "renewal:read": ["BRANCH"],
+  "renewal:update": ["BRANCH"],
   "insurer:read": ["ADMIN", "BRANCH"],
   "insurer:create": ["ADMIN", "BRANCH"],
   "insurer:update": ["ADMIN"],

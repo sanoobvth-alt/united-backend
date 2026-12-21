@@ -11,6 +11,7 @@ export const renewalController = {
       success: true,
       data: result.records.map(serializeRenewal),
       meta: result.meta,
+      counts: result.counts,
     });
   },
   async get(req, res) {
@@ -28,5 +29,9 @@ export const renewalController = {
       message: "Renewal updated successfully",
       data: serializeRenewal(record),
     });
+  },
+  async complete(req, res) {
+    const record = await renewalService.complete(req.auth, req.params.id, req.body);
+    res.json({ success: true, message: "Policy renewed successfully", data: serializeRenewal(record) });
   },
 };
